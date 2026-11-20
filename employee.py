@@ -1,123 +1,219 @@
-from abc import ABC, abstractmethod  # ABC tạo lớp trừu tượng; abstractmethod đánh dấu hàm lớp con phải viết.
-import math  # math.isfinite giúp kiểm tra số có hữu hạn hay không.
+"""Mô hình nhân viên và các loại nhân viên.
+
+Phụ trách: Nguyễn Tùng Dương.
+"""
+
+from abc import ABC, abstractmethod  # Dùng lớp cơ sở trừu tượng và phương thức bắt buộc.
+from datetime import date  # Lấy ngày hiện tại để kiểm tra năm sinh.
+import math  # Kiểm tra số có hữu hạn hay không.
+from typing import Optional  # Khai báo kiểu dữ liệu cho biến và hàm.
 
 
-def _require_text(value: str, field_name: str) -> str:  # Hàm kiểm tra một dữ liệu chữ bắt buộc.
-    if not isinstance(value, str):  # Kiểm tra dữ liệu truyền vào có đúng kiểu chuỗi không.
-        raise TypeError(f"{field_name} phải là chuỗi")  # Báo lỗi nếu người dùng truyền kiểu khác.
-
-    value = value.strip()  # Bỏ khoảng trắng thừa ở đầu và cuối chuỗi.
-    if not value:  # Kiểm tra chuỗi có rỗng sau khi đã bỏ khoảng trắng không.
-        raise ValueError(f"{field_name} không được để trống")  # Báo lỗi nếu chuỗi rỗng.
-    return value  # Trả về chuỗi hợp lệ để lưu vào nhân viên.
-
-
-def _require_non_negative_number(value: float, field_name: str) -> float:  # Hàm kiểm tra dữ liệu số không âm.
-    if isinstance(value, bool) or not isinstance(value, (int, float)):  # Loại bool và các giá trị không phải số.
-        raise TypeError(f"{field_name} phải là số")  # Báo lỗi nếu dữ liệu không phải số.
-
-    number = float(value)  # Đổi số nguyên thành số thực để xử lý thống nhất.
-    if not math.isfinite(number) or number < 0:  # Từ chối NaN, vô cực và số âm.
-        raise ValueError(f"{field_name} phải là số hữu hạn không âm")  # Báo lỗi nếu số không hợp lệ.
-    return number  # Trả về số đã được kiểm tra.
+def _require_text(value: str, field_name: str) -> str:  # Kiểm tra và làm sạch chuỗi bắt buộc.
+    if not isinstance(value, str):  # Kiểm tra kiểu dữ liệu trước khi xử lý.
+        raise TypeError(f"{field_name} phải là chuỗi")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+    value = value.strip()  # Lưu giá trị sau khi được kiểm tra.
+    if not value:  # Kiểm tra điều kiện trước khi chọn nhánh xử lý.
+        raise ValueError(f"{field_name} không được để trống")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+    return value  # Trả kết quả của thao tác hiện tại.
 
 
-class Employee(ABC):  # Lớp cha trừu tượng, lưu những thông tin chung của mọi nhân viên.
-    def __init__(self, employee_id: str, name: str, department_id: str) -> None:  # Hàm tạo một nhân viên.
-        self.employee_id = employee_id  # Lưu mã qua property để mã được kiểm tra.
-        self.name = name  # Lưu tên qua property để tên được kiểm tra.
-        self.department_id = department_id  # Lưu mã phòng ban qua property để kiểm tra.
-
-    @property  # Cho phép đọc mã như thuộc tính public: employee.employee_id.
-    def employee_id(self) -> str:  # Hàm getter lấy mã nhân viên từ nơi lưu nội bộ.
-        return self._employee_id  # Trả về mã đã được lưu.
-
-    @employee_id.setter  # Cho phép cập nhật mã bằng employee.employee_id = gia_tri.
-    def employee_id(self, value: str) -> None:  # Hàm setter kiểm tra mã mới trước khi lưu.
-        self._employee_id = _require_text(value, "Mã nhân viên")  # Lưu mã sau khi xác nhận mã là chuỗi không rỗng.
-
-    @property  # Cho phép đọc tên qua thuộc tính public employee.name.
-    def name(self) -> str:  # Hàm getter lấy tên từ nơi lưu nội bộ.
-        return self._name  # Trả về tên đã được lưu.
-
-    @name.setter  # Cho phép cập nhật tên qua employee.name = gia_tri.
-    def name(self, value: str) -> None:  # Hàm setter kiểm tra tên mới trước khi lưu.
-        self._name = _require_text(value, "Họ tên")  # Lưu tên sau khi bỏ khoảng trắng và xác nhận không rỗng.
-
-    @property  # Cho phép đọc mã phòng ban qua thuộc tính public.
-    def department_id(self) -> str:  # Hàm getter lấy mã phòng ban từ nơi lưu nội bộ.
-        return self._department_id  # Trả về mã phòng ban đã lưu.
-
-    @department_id.setter  # Cho phép cập nhật mã phòng ban qua thuộc tính public.
-    def department_id(self, value: str) -> None:  # Hàm setter kiểm tra mã phòng ban mới.
-        self._department_id = _require_text(value, "Mã phòng ban")  # Chỉ lưu mã phòng ban là chuỗi không rỗng.
-
-    @abstractmethod  # Bắt buộc các lớp con tự cài đặt cách tính lương.
-    def calculate_salary(self) -> float:  # Khai báo giao diện chung của hàm tính lương.
-        raise NotImplementedError  # Báo rằng lớp cha không tự tính lương.
+def _require_non_negative_number(value: float, field_name: str) -> float:  # Kiểm tra số hữu hạn và không âm.
+    if isinstance(value, bool) or not isinstance(value, (int, float)):  # Kiểm tra kiểu dữ liệu trước khi xử lý.
+        raise TypeError(f"{field_name} phải là số")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+    number = float(value)  # Lưu giá trị số đã xác thực.
+    if not math.isfinite(number) or number < 0:  # Kiểm tra điều kiện trước khi chọn nhánh xử lý.
+        raise ValueError(f"{field_name} phải là số hữu hạn không âm")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+    return number  # Trả kết quả của thao tác hiện tại.
 
 
-class FullTimeEmployee(Employee):  # Lớp nhân viên toàn thời gian kế thừa từ Employee.
-    def __init__(  # Hàm tạo nhân viên toàn thời gian.
-        self,  # self đại diện cho đối tượng nhân viên đang được tạo.
-        employee_id: str,  # Mã định danh nhân viên.
-        name: str,  # Họ tên nhân viên.
-        department_id: str,  # Mã phòng ban nhân viên thuộc về.
-        monthly_salary: float,  # Lương cơ bản theo tháng.
-        allowance: float = 0,  # Phụ cấp, mặc định bằng 0 nếu không truyền vào.
-    ) -> None:  # Hàm khởi tạo không trả về giá trị.
-        super().__init__(employee_id, name, department_id)  # Gọi lớp cha để khởi tạo dữ liệu chung.
-        self.monthly_salary = monthly_salary  # Lưu lương tháng qua setter để kiểm tra số liệu.
-        self.allowance = allowance  # Lưu phụ cấp qua setter để kiểm tra số liệu.
+class Employee(ABC):  # Khai báo lớp cơ sở trừu tượng cho nhân viên.
+    """Lớp cơ sở trừu tượng chứa dữ liệu chung của nhân viên."""
 
-    @property  # Cho phép đọc lương tháng như employee.monthly_salary.
-    def monthly_salary(self) -> float:  # Hàm getter lấy lương tháng.
-        return self._monthly_salary  # Trả về lương tháng được lưu nội bộ.
+    def __init__(  # Khởi tạo dữ liệu và kiểm tra đầu vào của đối tượng.
+        self,  # Đối tượng nhân viên đang được khởi tạo.
+        employee_id: str,  # Nhận mã định danh nhân viên.
+        name: Optional[str] = None,  # Lưu tên hoặc từ khóa đang xử lý.
+        department_id: Optional[str] = None,  # Lưu mã phòng ban của nhân viên hiện tại.
+        *,  # Bắt đầu nhóm tham số chỉ truyền bằng tên.
+        full_name: Optional[str] = None,  # Lưu họ tên nhân viên.
+        birth_year: Optional[int] = None,  # Lưu năm sinh đã đọc từ CSV.
+    ) -> None:  # Kết thúc khai báo hàm khởi tạo.
+        self.employee_id = employee_id  # Lưu mã nhân viên cần xử lý.
+        self.name = full_name if full_name is not None else name  # Lưu tên hoặc từ khóa đang xử lý.
+        self.department_id = department_id  # Lưu mã phòng ban của nhân viên hiện tại.
+        self.birth_year = birth_year  # Lưu năm sinh đã đọc từ CSV.
 
-    @monthly_salary.setter  # Cho phép cập nhật lương tháng qua thuộc tính public.
-    def monthly_salary(self, value: float) -> None:  # Hàm setter kiểm tra lương mới.
-        self._monthly_salary = _require_non_negative_number(value, "Lương tháng")  # Chỉ lưu lương là số không âm.
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def employee_id(self) -> str:  # Định nghĩa hàm employee_id để thực hiện chức năng.
+        return self._employee_id  # Trả kết quả của thao tác hiện tại.
 
-    @property  # Cho phép đọc phụ cấp như employee.allowance.
-    def allowance(self) -> float:  # Hàm getter lấy phụ cấp.
-        return self._allowance  # Trả về phụ cấp được lưu nội bộ.
+    @employee_id.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def employee_id(self, value: str) -> None:  # Định nghĩa hàm employee_id để thực hiện chức năng.
+        self._employee_id = _require_text(value, "Mã nhân viên")  # Lưu giá trị nội bộ _employee_id.
 
-    @allowance.setter  # Cho phép cập nhật phụ cấp qua thuộc tính public.
-    def allowance(self, value: float) -> None:  # Hàm setter kiểm tra phụ cấp mới.
-        self._allowance = _require_non_negative_number(value, "Phụ cấp")  # Chỉ lưu phụ cấp là số không âm.
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def name(self) -> str:  # Định nghĩa hàm name để thực hiện chức năng.
+        return self._name  # Trả kết quả của thao tác hiện tại.
 
-    def calculate_salary(self) -> float:  # Ghi đè hàm lớp cha để tính lương toàn thời gian.
-        return round(self.monthly_salary + self.allowance, 2)  # Công thức ví dụ: lương tháng cộng phụ cấp.
+    @name.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def name(self, value: str) -> None:  # Định nghĩa hàm name để thực hiện chức năng.
+        self._name = _require_text(value, "Họ tên")  # Lưu giá trị nội bộ _name.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def full_name(self) -> str:  # Định nghĩa hàm full_name để thực hiện chức năng.
+        return self.name  # Trả kết quả của thao tác hiện tại.
+
+    @full_name.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def full_name(self, value: str) -> None:  # Định nghĩa hàm full_name để thực hiện chức năng.
+        self.name = value  # Lưu tên hoặc từ khóa đang xử lý.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def department_id(self) -> str:  # Định nghĩa hàm department_id để thực hiện chức năng.
+        return self._department_id  # Trả kết quả của thao tác hiện tại.
+
+    @department_id.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def department_id(self, value: str) -> None:  # Định nghĩa hàm department_id để thực hiện chức năng.
+        self._department_id = _require_text(value, "Mã phòng ban")  # Lưu giá trị nội bộ _department_id.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def birth_year(self) -> Optional[int]:  # Định nghĩa hàm birth_year để thực hiện chức năng.
+        return self._birth_year  # Trả kết quả của thao tác hiện tại.
+
+    @birth_year.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def birth_year(self, value: Optional[int]) -> None:  # Định nghĩa hàm birth_year để thực hiện chức năng.
+        if value is None:  # Kiểm tra giá trị có bị thiếu hay không.
+            self._birth_year = None  # Lưu giá trị nội bộ _birth_year.
+            return  # Trả kết quả của thao tác hiện tại.
+        if isinstance(value, bool) or not isinstance(value, int):  # Kiểm tra kiểu dữ liệu trước khi xử lý.
+            raise TypeError("Năm sinh phải là số nguyên")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+        if not 1900 <= value <= date.today().year - 15:  # Kiểm tra điều kiện trước khi chọn nhánh xử lý.
+            raise ValueError("Năm sinh không hợp lệ hoặc nhân viên chưa đủ 15 tuổi")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+        self._birth_year = value  # Lưu giá trị nội bộ _birth_year.
+
+    @abstractmethod  # Bắt buộc lớp con tự cài đặt phương thức này.
+    def calculate_salary(self) -> float:  # Tính lương theo công thức của loại nhân viên.
+        """Tính lương theo loại nhân viên."""
+        raise NotImplementedError  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+
+    def display_info(self) -> str:  # Tạo chuỗi thông tin nhân viên để hiển thị.
+        """Trả về thông tin nhân viên để hiển thị hoặc ghi báo cáo."""
+        return (  # Trả kết quả của thao tác hiện tại.
+            f"{self.employee_id} | {self.full_name} | {self.birth_year or 'N/A'} | "  # Ghép mã, tên, năm sinh và mã phòng ban vào thông tin hiển thị.
+            f"{self.department_id} | {self.calculate_salary():g} VND"  # Bổ sung phòng ban và mức lương vào thông tin hiển thị.
+        )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
+
+    def __str__(self) -> str:  # Trả về cách hiển thị dễ đọc của đối tượng.
+        return self.display_info()  # Trả kết quả của thao tác hiện tại.
 
 
-class PartTimeEmployee(Employee):  # Lớp nhân viên bán thời gian cũng kế thừa từ Employee.
-    def __init__(  # Hàm tạo nhân viên bán thời gian.
-        self,  # self đại diện cho đối tượng nhân viên đang được tạo.
-        employee_id: str,  # Mã định danh nhân viên.
-        name: str,  # Họ tên nhân viên.
-        department_id: str,  # Mã phòng ban nhân viên thuộc về.
-        hourly_rate: float,  # Số tiền nhân viên nhận được cho mỗi giờ làm.
-        hours_worked: float,  # Tổng số giờ nhân viên đã làm.
-    ) -> None:  # Hàm khởi tạo không trả về giá trị.
-        super().__init__(employee_id, name, department_id)  # Dùng lại phần khởi tạo dữ liệu chung của lớp cha.
-        self.hourly_rate = hourly_rate  # Lưu đơn giá giờ qua setter để kiểm tra.
-        self.hours_worked = hours_worked  # Lưu số giờ làm qua setter để kiểm tra.
+class FullTimeEmployee(Employee):  # Khai báo nhân viên toàn thời gian.
+    """Nhân viên toàn thời gian: lương tháng cộng phụ cấp."""
 
-    @property  # Cho phép đọc đơn giá giờ như employee.hourly_rate.
-    def hourly_rate(self) -> float:  # Hàm getter lấy đơn giá giờ.
-        return self._hourly_rate  # Trả về đơn giá giờ được lưu nội bộ.
+    def __init__(  # Khởi tạo dữ liệu và kiểm tra đầu vào của đối tượng.
+        self,  # Đối tượng nhân viên đang được khởi tạo.
+        employee_id: str,  # Nhận mã định danh nhân viên.
+        name: Optional[str] = None,  # Lưu tên hoặc từ khóa đang xử lý.
+        department_id: Optional[str] = None,  # Lưu mã phòng ban của nhân viên hiện tại.
+        monthly_salary: Optional[float] = None,  # Lưu kết quả vào monthly_salary để dùng tiếp.
+        allowance: float = 0,  # Lưu mức phụ cấp của nhân viên toàn thời gian.
+        *,  # Bắt đầu nhóm tham số chỉ truyền bằng tên.
+        full_name: Optional[str] = None,  # Lưu họ tên nhân viên.
+        birth_year: Optional[int] = None,  # Lưu năm sinh đã đọc từ CSV.
+        base_salary: Optional[float] = None,  # Lưu kết quả vào base_salary để dùng tiếp.
+    ) -> None:  # Kết thúc khai báo hàm khởi tạo.
+        super().__init__(  # Khởi tạo phần dữ liệu dùng chung của lớp cha.
+            employee_id,  # Truyền mã nhân viên cho lớp cha.
+            name,  # Truyền họ tên cho lớp cha.
+            department_id,  # Truyền mã phòng ban cho lớp cha.
+            full_name=full_name,  # Lưu họ tên nhân viên.
+            birth_year=birth_year,  # Lưu năm sinh đã đọc từ CSV.
+        )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
+        salary = base_salary if base_salary is not None else monthly_salary  # Lưu mức lương cần kiểm tra.
+        if salary is None:  # Kiểm tra giá trị có bị thiếu hay không.
+            raise TypeError("Cần cung cấp lương cơ bản")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+        self.monthly_salary = salary  # Lưu kết quả vào monthly_salary để dùng tiếp.
+        self.allowance = allowance  # Lưu mức phụ cấp của nhân viên toàn thời gian.
 
-    @hourly_rate.setter  # Cho phép cập nhật đơn giá giờ qua thuộc tính public.
-    def hourly_rate(self, value: float) -> None:  # Hàm setter kiểm tra đơn giá mới.
-        self._hourly_rate = _require_non_negative_number(value, "Đơn giá theo giờ")  # Chỉ lưu đơn giá là số không âm.
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def monthly_salary(self) -> float:  # Định nghĩa hàm monthly_salary để thực hiện chức năng.
+        return self._monthly_salary  # Trả kết quả của thao tác hiện tại.
 
-    @property  # Cho phép đọc số giờ làm như employee.hours_worked.
-    def hours_worked(self) -> float:  # Hàm getter lấy tổng số giờ đã làm.
-        return self._hours_worked  # Trả về số giờ làm được lưu nội bộ.
+    @monthly_salary.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def monthly_salary(self, value: float) -> None:  # Định nghĩa hàm monthly_salary để thực hiện chức năng.
+        self._monthly_salary = _require_non_negative_number(value, "Lương tháng")  # Lưu giá trị nội bộ _monthly_salary.
 
-    @hours_worked.setter  # Cho phép cập nhật số giờ làm qua thuộc tính public.
-    def hours_worked(self, value: float) -> None:  # Hàm setter kiểm tra số giờ mới.
-        self._hours_worked = _require_non_negative_number(value, "Số giờ làm")  # Chỉ lưu số giờ là số không âm.
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def base_salary(self) -> float:  # Định nghĩa hàm base_salary để thực hiện chức năng.
+        return self.monthly_salary  # Trả kết quả của thao tác hiện tại.
 
-    def calculate_salary(self) -> float:  # Ghi đè hàm lớp cha để tính lương bán thời gian.
-        return round(self.hourly_rate * self.hours_worked, 2)  # Công thức ví dụ: đơn giá giờ nhân số giờ làm.
+    @base_salary.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def base_salary(self, value: float) -> None:  # Định nghĩa hàm base_salary để thực hiện chức năng.
+        self.monthly_salary = value  # Lưu kết quả vào monthly_salary để dùng tiếp.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def allowance(self) -> float:  # Định nghĩa hàm allowance để thực hiện chức năng.
+        return self._allowance  # Trả kết quả của thao tác hiện tại.
+
+    @allowance.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def allowance(self, value: float) -> None:  # Định nghĩa hàm allowance để thực hiện chức năng.
+        self._allowance = _require_non_negative_number(value, "Phụ cấp")  # Lưu giá trị nội bộ _allowance.
+
+    def calculate_salary(self) -> float:  # Tính lương theo công thức của loại nhân viên.
+        return round(self.monthly_salary + self.allowance, 2)  # Trả kết quả của thao tác hiện tại.
+
+
+class PartTimeEmployee(Employee):  # Khai báo nhân viên bán thời gian.
+    """Nhân viên bán thời gian: đơn giá theo giờ nhân số giờ làm."""
+
+    def __init__(  # Khởi tạo dữ liệu và kiểm tra đầu vào của đối tượng.
+        self,  # Đối tượng nhân viên đang được khởi tạo.
+        employee_id: str,  # Nhận mã định danh nhân viên.
+        name: Optional[str] = None,  # Lưu tên hoặc từ khóa đang xử lý.
+        department_id: Optional[str] = None,  # Lưu mã phòng ban của nhân viên hiện tại.
+        hourly_rate: Optional[float] = None,  # Lưu đơn giá làm việc theo giờ.
+        hours_worked: Optional[float] = None,  # Lưu tổng số giờ làm.
+        *,  # Bắt đầu nhóm tham số chỉ truyền bằng tên.
+        full_name: Optional[str] = None,  # Lưu họ tên nhân viên.
+        birth_year: Optional[int] = None,  # Lưu năm sinh đã đọc từ CSV.
+        base_salary: float = 0,  # Lưu kết quả vào base_salary để dùng tiếp.
+    ) -> None:  # Kết thúc khai báo hàm khởi tạo.
+        super().__init__(  # Khởi tạo phần dữ liệu dùng chung của lớp cha.
+            employee_id,  # Truyền mã nhân viên cho lớp cha.
+            name,  # Truyền họ tên cho lớp cha.
+            department_id,  # Truyền mã phòng ban cho lớp cha.
+            full_name=full_name,  # Lưu họ tên nhân viên.
+            birth_year=birth_year,  # Lưu năm sinh đã đọc từ CSV.
+        )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
+        if hourly_rate is None or hours_worked is None:  # Kiểm tra giá trị có bị thiếu hay không.
+            raise TypeError("Cần cung cấp đơn giá theo giờ và số giờ làm")  # Báo lỗi để từ chối dữ liệu không hợp lệ.
+        self.hourly_rate = hourly_rate  # Lưu đơn giá làm việc theo giờ.
+        self.hours_worked = hours_worked  # Lưu tổng số giờ làm.
+        self.base_salary = base_salary  # Lưu kết quả vào base_salary để dùng tiếp.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def hourly_rate(self) -> float:  # Định nghĩa hàm hourly_rate để thực hiện chức năng.
+        return self._hourly_rate  # Trả kết quả của thao tác hiện tại.
+
+    @hourly_rate.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def hourly_rate(self, value: float) -> None:  # Định nghĩa hàm hourly_rate để thực hiện chức năng.
+        self._hourly_rate = _require_non_negative_number(value, "Đơn giá theo giờ")  # Lưu giá trị nội bộ _hourly_rate.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def hours_worked(self) -> float:  # Định nghĩa hàm hours_worked để thực hiện chức năng.
+        return self._hours_worked  # Trả kết quả của thao tác hiện tại.
+
+    @hours_worked.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def hours_worked(self, value: float) -> None:  # Định nghĩa hàm hours_worked để thực hiện chức năng.
+        self._hours_worked = _require_non_negative_number(value, "Số giờ làm")  # Lưu giá trị nội bộ _hours_worked.
+
+    @property  # Cho phép đọc hàm kế tiếp như một thuộc tính.
+    def base_salary(self) -> float:  # Định nghĩa hàm base_salary để thực hiện chức năng.
+        return self._base_salary  # Trả kết quả của thao tác hiện tại.
+
+    @base_salary.setter  # Đăng ký kiểm tra dữ liệu khi gán thuộc tính.
+    def base_salary(self, value: float) -> None:  # Định nghĩa hàm base_salary để thực hiện chức năng.
+        self._base_salary = _require_non_negative_number(value, "Lương cơ bản")  # Lưu giá trị nội bộ _base_salary.
+
+    def calculate_salary(self) -> float:  # Tính lương theo công thức của loại nhân viên.
+        return round(self.hourly_rate * self.hours_worked, 2)  # Trả kết quả của thao tác hiện tại.

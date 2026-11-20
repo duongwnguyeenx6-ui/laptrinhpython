@@ -42,6 +42,34 @@ class EmployeeTests(unittest.TestCase):  # Gom các ca kiểm thử liên quan �
             employee.monthly_salary = -1  # Thử cập nhật lương thành số âm.
         self.assertEqual(employee.monthly_salary, 10000000)  # Xác nhận lương cũ vẫn được giữ sau khi cập nhật lỗi.
 
+    def test_menu_constructor_fields_are_supported(self) -> None:  # Kiểm tra constructor hỗ trợ các trường mà menu truyền vào.
+        employee = FullTimeEmployee(  # Lưu nhân viên đang được kiểm tra.
+            employee_id="E03",  # Lưu mã nhân viên cần xử lý.
+            full_name="Chi",  # Lưu họ tên nhân viên.
+            birth_year=1998,  # Lưu năm sinh đã đọc từ CSV.
+            department_id="D01",  # Lưu mã phòng ban của nhân viên hiện tại.
+            base_salary=9000000,  # Lưu kết quả vào base_salary để dùng tiếp.
+            allowance=250000,  # Lưu mức phụ cấp của nhân viên toàn thời gian.
+        )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
+
+        self.assertEqual(employee.name, "Chi")  # So sánh kết quả thực tế với kết quả mong đợi.
+        self.assertEqual(employee.full_name, "Chi")  # So sánh kết quả thực tế với kết quả mong đợi.
+        self.assertEqual(employee.monthly_salary, 9000000)  # So sánh kết quả thực tế với kết quả mong đợi.
+        self.assertEqual(employee.calculate_salary(), 9250000)  # So sánh kết quả thực tế với kết quả mong đợi.
+
+    def test_part_time_constructor_fields_are_supported(self) -> None:  # Kiểm tra constructor nhân viên bán thời gian theo giao diện menu.
+        employee = PartTimeEmployee(  # Lưu nhân viên đang được kiểm tra.
+            employee_id="E04",  # Lưu mã nhân viên cần xử lý.
+            full_name="Dung",  # Lưu họ tên nhân viên.
+            birth_year=2000,  # Lưu năm sinh đã đọc từ CSV.
+            department_id="D01",  # Lưu mã phòng ban của nhân viên hiện tại.
+            base_salary=0,  # Lưu kết quả vào base_salary để dùng tiếp.
+            hours_worked=10,  # Lưu tổng số giờ làm.
+            hourly_rate=40000,  # Lưu đơn giá làm việc theo giờ.
+        )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
+
+        self.assertEqual(employee.calculate_salary(), 400000)  # So sánh kết quả thực tế với kết quả mong đợi.
+
 
 if __name__ == "__main__":  # Chỉ chạy bộ kiểm thử khi gọi trực tiếp file này.
     unittest.main()  # Tìm và chạy tất cả các hàm kiểm thử trong lớp ở trên.
