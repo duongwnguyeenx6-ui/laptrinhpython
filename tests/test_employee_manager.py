@@ -12,7 +12,7 @@ class EmployeeManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử q
         self.departments.add_department(Department("D02", "Nhân sự"))  # Gọi phương thức add_department để thực hiện thao tác.
         self.manager = EmployeeManager(self.departments)  # Lưu bộ quản lý được dùng trong kiểm thử.
 
-    def test_add_find_list_and_reject_duplicate(self):  # Kiểm tra thêm, tìm, liệt kê và từ chối mã nhân viên trùng.
+    def test_ql01_add_find_list_and_reject_duplicate(self):  # Kiểm tra thêm, tìm, liệt kê và từ chối mã nhân viên trùng.
         employee = FullTimeEmployee("E01", "An", "D01", 1000)  # Lưu nhân viên đang được kiểm tra.
         self.manager.add_employee(employee)  # Gọi phương thức add_employee để thực hiện thao tác.
 
@@ -21,12 +21,12 @@ class EmployeeManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử q
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             self.manager.add_employee(FullTimeEmployee("E01", "Binh", "D01", 1200))  # Gọi phương thức add_employee để thực hiện thao tác.
 
-    def test_add_rejects_unknown_department(self):  # Kiểm tra thêm nhân viên vào phòng ban không tồn tại bị từ chối.
+    def test_ql02_add_rejects_unknown_department(self):  # Kiểm tra thêm nhân viên vào phòng ban không tồn tại bị từ chối.
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             self.manager.add_employee(FullTimeEmployee("E01", "An", "D99", 1000))  # Gọi phương thức add_employee để thực hiện thao tác.
         self.assertEqual(self.manager.get_all_employees(), [])  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_update_validates_and_rolls_back_all_fields(self):  # Kiểm tra cập nhật sai bị từ chối và dữ liệu được hoàn tác.
+    def test_ql03_update_validates_and_rolls_back_all_fields(self):  # Kiểm tra cập nhật sai bị từ chối và dữ liệu được hoàn tác.
         employee = FullTimeEmployee("E01", "An", "D01", 1000, 100)  # Lưu nhân viên đang được kiểm tra.
         self.manager.add_employee(employee)  # Gọi phương thức add_employee để thực hiện thao tác.
 
@@ -43,7 +43,7 @@ class EmployeeManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử q
             self.manager.update_employee("E01", department_id="D99")  # Lưu kết quả vào update_employee("E01", department_id để dùng tiếp.
         self.assertEqual(employee.department_id, "D02")  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_update_type_specific_fields(self):  # Kiểm tra cập nhật đúng trường theo loại nhân viên.
+    def test_ql04_update_type_specific_fields(self):  # Kiểm tra cập nhật đúng trường theo loại nhân viên.
         employee = PartTimeEmployee("E02", "Chi", "D01", 20, 10)  # Lưu nhân viên đang được kiểm tra.
         self.manager.add_employee(employee)  # Gọi phương thức add_employee để thực hiện thao tác.
 
@@ -52,7 +52,7 @@ class EmployeeManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử q
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             self.manager.update_employee("E02", allowance=10)  # Lưu kết quả vào update_employee("E02", allowance để dùng tiếp.
 
-    def test_delete_and_missing_employee(self):  # Kiểm tra xóa nhân viên và xử lý mã không tồn tại.
+    def test_ql05_delete_and_missing_employee(self):  # Kiểm tra xóa nhân viên và xử lý mã không tồn tại.
         self.manager.add_employee(FullTimeEmployee("E01", "An", "D01", 1000))  # Gọi phương thức add_employee để thực hiện thao tác.
         self.manager.delete_employee("E01")  # Gọi phương thức delete_employee để thực hiện thao tác.
         self.assertIsNone(self.manager.find_employee("E01"))  # Xác nhận kết quả không tồn tại.

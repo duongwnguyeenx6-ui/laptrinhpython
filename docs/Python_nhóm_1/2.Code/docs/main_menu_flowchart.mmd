@@ -1,0 +1,73 @@
+flowchart TD
+    A([Bắt đầu]) --> B[Tạo CsvStorage và đọc tệp CSV]
+    B --> C{Đọc CSV thành công?}
+    C -- Không --> D[Hiển thị lỗi đọc dữ liệu]
+    D --> Z([Kết thúc chương trình])
+    C -- Có --> E[File chưa tồn tại thì nhận danh sách rỗng; nếu có thì dùng dữ liệu CSV]
+    E --> H[Khởi tạo EmployeeManager và DepartmentManager]
+    H --> I[Liên kết hai bộ quản lý]
+    I --> J[Khôi phục phòng ban rồi khôi phục nhân viên]
+    J --> K[Đăng ký callback tự lưu khi dữ liệu thay đổi]
+    K --> L[Khởi tạo Menu và hiển thị menu chính]
+    L --> M{Chọn chức năng}
+
+    M -- "0: Thoát" --> Z
+    M -- "1: Quản lý nhân viên" --> E1[Menu nhân viên: thêm toàn thời gian, thêm bán thời gian, cập nhật, chuyển phòng ban, xóa, xem danh sách]
+    M -- "2: Quản lý phòng ban" --> D1[Menu phòng ban: thêm, sửa, xóa, xem danh sách]
+    M -- "3: Tìm kiếm nhân viên" --> S1[Menu tìm kiếm: theo mã, họ tên hoặc phòng ban]
+    M -- "4: Sắp xếp nhân viên" --> O1[Menu sắp xếp: lương tăng/giảm hoặc tên A-Z/Z-A]
+    M -- "5: Thống kê và báo cáo" --> R1[Menu báo cáo: quỹ lương, số lượng theo phòng ban, lương cao nhất, báo cáo tổng hợp, xuất CSV]
+    M -- "Lựa chọn khác" --> MI[Thông báo lựa chọn không hợp lệ]
+    MI --> L
+
+    E1 --> E2{Chọn mục nhân viên}
+    E2 -- "0: Quay lại" --> L
+    E2 -- "1-5: Thêm, cập nhật, chuyển hoặc xóa" --> E3[Kiểm tra dữ liệu và thực hiện nghiệp vụ]
+    E2 -- "6: Xem danh sách" --> E4[Hiển thị danh sách nhân viên]
+    E2 -- "Không hợp lệ" --> EI[Thông báo và yêu cầu chọn lại]
+    EI --> E1
+    E3 --> E5{Thao tác thành công và có thay đổi?}
+    E5 -- Có --> E6[Tự lưu dữ liệu vào employee_management.csv]
+    E5 -- "Không: không đổi, lỗi hoặc hủy" --> EE[Thông báo kết quả, lỗi hoặc xác nhận đã hủy]
+    E6 --> E1
+    EE --> E1
+    E4 --> E1
+
+    D1 --> D2{Chọn mục phòng ban}
+    D2 -- "0: Quay lại" --> L
+    D2 -- "1-2: Thêm hoặc sửa" --> D3[Kiểm tra dữ liệu và cập nhật phòng ban]
+    D2 -- "3: Xóa" --> D4{Còn nhân viên thuộc phòng ban?}
+    D2 -- "4: Xem danh sách" --> D5[Hiển thị danh sách phòng ban]
+    D2 -- "Không hợp lệ" --> DI[Thông báo và yêu cầu chọn lại]
+    DI --> D1
+    D3 --> D6{Thao tác thành công và có thay đổi?}
+    D4 -- Có --> DE[Không xóa; thông báo phòng ban vẫn có nhân viên]
+    D4 -- Không --> D6
+    D6 -- Có --> D7[Tự lưu dữ liệu vào employee_management.csv]
+    D6 -- "Không: không đổi hoặc lỗi" --> DE
+    D7 --> D1
+    DE --> D1
+    D5 --> D1
+
+    S1 --> S2{Chọn cách tìm}
+    S2 -- "0: Quay lại" --> L
+    S2 -- "1-3: Mã, tên hoặc phòng ban" --> S3[Tìm kiếm và hiển thị kết quả]
+    S2 -- "Không hợp lệ" --> SI[Thông báo và yêu cầu chọn lại]
+    SI --> S1
+    S3 --> S1
+
+    O1 --> O2{Chọn tiêu chí sắp xếp}
+    O2 -- "0: Quay lại" --> L
+    O2 -- "1-4: Lương hoặc tên; tăng/giảm" --> O3[Sắp xếp và hiển thị danh sách]
+    O2 -- "Không hợp lệ" --> OI[Thông báo và yêu cầu chọn lại]
+    OI --> O1
+    O3 --> O1
+
+    R1 --> R2{Chọn báo cáo}
+    R2 -- "0: Quay lại" --> L
+    R2 -- "1-4: Xem thống kê trên màn hình" --> R3[Tính và hiển thị kết quả thống kê]
+    R2 -- "5: Xuất CSV" --> R4[Tạo exports/payroll_report.csv]
+    R2 -- "Không hợp lệ" --> RI[Thông báo và yêu cầu chọn lại]
+    RI --> R1
+    R3 --> R1
+    R4 --> R1

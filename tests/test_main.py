@@ -1,3 +1,5 @@
+from contextlib import redirect_stderr, redirect_stdout  # Cô lập output của ứng dụng khỏi test runner.
+from io import StringIO  # Bộ đệm Unicode cho output tiếng Việt trong kiểm thử.
 import tempfile  # Tạo thư mục tạm cho kiểm thử tệp.
 import unittest  # Tạo và chạy các bài kiểm thử tự động.
 from pathlib import Path  # Thao tác đường dẫn tệp theo cách đa nền tảng.
@@ -10,7 +12,7 @@ from employee import FullTimeEmployee  # Nạp lớp nhân viên dùng trong mô
 
 
 class MainIntegrationTests(unittest.TestCase):  # Kiểm thử tích hợp điểm khởi chạy ứng dụng.
-    def test_application_wires_autosave_and_restores_data_on_restart(self):  # Kiểm tra tự lưu và khôi phục dữ liệu khi chạy lại.
+    def test_int03_application_wires_autosave_and_restores_data_on_restart(self):  # Kiểm tra tự lưu và khôi phục dữ liệu khi chạy lại.
         with tempfile.TemporaryDirectory() as directory:  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             root = Path(directory)  # Lấy thư mục tạm dùng cho kiểm thử.
             storage = CsvStorage(root / "data.csv", root / "report.csv")  # Lưu đối tượng đọc ghi CSV.
@@ -26,10 +28,11 @@ class MainIntegrationTests(unittest.TestCase):  # Kiểm thử tích hợp đi�
                         FullTimeEmployee("E01", "An", "D01", 1000)  # Tạo nhân viên mẫu để kiểm tra khôi phục dữ liệu.
                     )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
 
-            with patch.object(application, "CsvStorage", return_value=storage):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
-                with patch.object(application.Menu, "run", run_once):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
-                    application.main()  # Giả lập thành phần bên ngoài để kiểm thử.
-                    application.main()  # Giả lập thành phần bên ngoài để kiểm thử.
+            with redirect_stdout(StringIO()), redirect_stderr(StringIO()):  # Giữ output tiếng Việt khỏi test runner.
+                with patch.object(application, "CsvStorage", return_value=storage):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
+                    with patch.object(application.Menu, "run", run_once):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
+                        application.main()  # Giả lập thành phần bên ngoài để kiểm thử.
+                        application.main()  # Giả lập thành phần bên ngoài để kiểm thử.
 
             restored_departments = (  # Lưu kết quả vào restored_departments để dùng tiếp.
                 menu_instances[1]._department_manager.get_all_departments()  # Lấy danh sách phòng ban sau khi khởi động lại.

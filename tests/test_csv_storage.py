@@ -20,10 +20,10 @@ class CsvStorageTests(unittest.TestCase):  # Nhóm các bài kiểm thử đọc
     def tearDown(self):  # Dọn thư mục tạm sau khi kiểm thử.
         self.temporary_directory.cleanup()  # Gọi phương thức cleanup để thực hiện thao tác.
 
-    def test_missing_data_file_starts_with_empty_records(self):  # Kiểm tra thiếu CSV thì khởi tạo danh sách rỗng.
+    def test_csv01_missing_data_file_starts_with_empty_records(self):  # Kiểm tra thiếu CSV thì khởi tạo danh sách rỗng.
         self.assertEqual(self.storage.load(), ([], []))  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_round_trip_preserves_departments_and_employee_types(self):  # Kiểm tra lưu rồi đọc lại giữ nguyên phòng ban và loại nhân viên.
+    def test_csv02_round_trip_preserves_departments_and_employee_types(self):  # Kiểm tra lưu rồi đọc lại giữ nguyên phòng ban và loại nhân viên.
         departments = [Department("D01", "Kế toán")]  # Lưu danh sách phòng ban dùng cho thao tác.
         employees = [  # Lưu danh sách nhân viên dùng cho thao tác.
             FullTimeEmployee(  # Tạo nhân viên toàn thời gian mẫu.
@@ -47,7 +47,7 @@ class CsvStorageTests(unittest.TestCase):  # Nhóm các bài kiểm thử đọc
             [10500000, 500000],  # Bắt đầu tạo danh sách hoặc từ điển dữ liệu.
         )  # Hoàn tất danh sách hoặc lời gọi nhiều dòng.
 
-    def test_manager_changes_autosave_and_reload(self):  # Kiểm tra thay đổi được tự lưu và nạp lại chính xác.
+    def test_csv03_manager_changes_autosave_and_reload(self):  # Kiểm tra thay đổi được tự lưu và nạp lại chính xác.
         departments = DepartmentManager()  # Lưu danh sách phòng ban dùng cho thao tác.
         employees = EmployeeManager(departments)  # Lưu danh sách nhân viên dùng cho thao tác.
         departments.set_employee_manager(employees)  # Liên kết hai bộ quản lý để kiểm tra ràng buộc.
@@ -71,7 +71,7 @@ class CsvStorageTests(unittest.TestCase):  # Nhóm các bài kiểm thử đọc
         departments.delete_department("D01")  # Xóa phòng ban sau khi không còn nhân viên.
         self.assertEqual(self.storage.load(), ([], []))  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_export_report_contains_salary_and_department_name(self):  # Kiểm tra báo cáo CSV có tên phòng ban và mức lương.
+    def test_csv04_export_report_contains_salary_and_department_name(self):  # Kiểm tra báo cáo CSV có tên phòng ban và mức lương.
         departments = [Department("D01", "Kế toán")]  # Lưu danh sách phòng ban dùng cho thao tác.
         employees = [FullTimeEmployee("E01", "An", "D01", 1000, 100)]  # Lưu danh sách nhân viên dùng cho thao tác.
 

@@ -18,7 +18,7 @@ class EmployeeStatisticsTests(unittest.TestCase):  # Nhóm các bài kiểm th�
         self.manager = manager  # Lưu bộ quản lý được dùng trong kiểm thử.
         self.statistics = EmployeeStatistics(manager)  # Lưu kết quả vào statistics để dùng tiếp.
 
-    def test_search_by_name_department_and_id(self):  # Kiểm tra tìm nhân viên theo tên, phòng ban và mã.
+    def test_tk01_search_by_name_department_and_id(self):  # Kiểm tra tìm nhân viên theo tên, phòng ban và mã.
         self.assertEqual(  # So sánh kết quả thực tế với kết quả mong đợi.
             [employee.employee_id for employee in self.statistics.search_by_name("NGUYEN")],  # Bắt đầu tạo danh sách hoặc từ điển dữ liệu.
             ["E01"],  # Bắt đầu tạo danh sách hoặc từ điển dữ liệu.
@@ -31,7 +31,7 @@ class EmployeeStatisticsTests(unittest.TestCase):  # Nhóm các bài kiểm th�
         from employee_statistics import find_by_id  # Nạp thành phần employee_statistics cần dùng.
         self.assertEqual(find_by_id(self.manager.get_all_employees(), "E02").name, "Le Binh")  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_sort_by_salary_and_name_in_both_directions(self):  # Kiểm tra sắp xếp lương và tên theo cả hai chiều.
+    def test_tk02_sort_by_salary_and_name_in_both_directions(self):  # Kiểm tra sắp xếp lương và tên theo cả hai chiều.
         self.assertEqual(  # So sánh kết quả thực tế với kết quả mong đợi.
             [employee.employee_id  # Bắt đầu tạo danh sách hoặc từ điển dữ liệu.
              for employee in self.statistics.sort_employees("salary", descending=True)],  # Lặp qua từng phần tử cần xử lý.
@@ -54,7 +54,7 @@ class EmployeeStatisticsTests(unittest.TestCase):  # Nhóm các bài kiểm th�
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             self.statistics.sort_employees("age")  # Gọi phương thức sort_employees để thực hiện thao tác.
 
-    def test_salary_and_department_report(self):  # Kiểm tra tổng lương, số lượng phòng ban và lương cao nhất.
+    def test_tk03_salary_and_department_report(self):  # Kiểm tra tổng lương, số lượng phòng ban và lương cao nhất.
         self.assertEqual(self.statistics.total_salary(), 2500)  # So sánh kết quả thực tế với kết quả mong đợi.
         self.assertEqual(self.statistics.count_by_department(), {"D01": 2, "D02": 1})  # So sánh kết quả thực tế với kết quả mong đợi.
         self.assertEqual(  # So sánh kết quả thực tế với kết quả mong đợi.

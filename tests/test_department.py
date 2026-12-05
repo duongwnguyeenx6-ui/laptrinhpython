@@ -7,7 +7,7 @@ class DepartmentManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử
     def setUp(self):  # Tạo dữ liệu ban đầu dùng trong bài kiểm thử.
         self.manager = DepartmentManager()  # Lưu bộ quản lý được dùng trong kiểm thử.
 
-    def test_add_update_and_find_department(self):  # Kiểm tra thêm, tìm và đổi tên phòng ban.
+    def test_pb01_add_update_and_find_department(self):  # Kiểm tra thêm, tìm và đổi tên phòng ban.
         department = Department(" D01 ", " Kế toán ")  # Lưu phòng ban đang được kiểm tra.
         self.manager.add_department(department)  # Gọi phương thức add_department để thực hiện thao tác.
 
@@ -16,14 +16,14 @@ class DepartmentManagerTests(unittest.TestCase):  # Nhóm các bài kiểm thử
         self.manager.update_department("D01", department_name="Tài chính")  # Lưu kết quả vào update_department("D01", department_name để dùng tiếp.
         self.assertEqual(department.department_name, "Tài chính")  # So sánh kết quả thực tế với kết quả mong đợi.
 
-    def test_duplicate_and_invalid_department_are_rejected(self):  # Kiểm tra mã trùng và dữ liệu phòng ban sai bị từ chối.
+    def test_pb02_duplicate_and_invalid_department_are_rejected(self):  # Kiểm tra mã trùng và dữ liệu phòng ban sai bị từ chối.
         self.manager.add_department(Department("D01", "Kế toán"))  # Gọi phương thức add_department để thực hiện thao tác.
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             self.manager.add_department(Department("D01", "Nhân sự"))  # Gọi phương thức add_department để thực hiện thao tác.
         with self.assertRaises(ValueError):  # Mở phạm vi dùng tài nguyên hoặc giả lập kiểm thử.
             Department("D02", " ")  # Thử tạo phòng ban có tên rỗng để kiểm tra xác thực.
 
-    def test_cannot_delete_department_with_employees(self):  # Kiểm tra không xóa phòng ban đang có nhân viên.
+    def test_pb03_cannot_delete_department_with_employees(self):  # Kiểm tra không xóa phòng ban đang có nhân viên.
         from employee import FullTimeEmployee  # Nạp lớp nhân viên dùng trong mô-đun này.
         from employee_manager import EmployeeManager  # Nạp lớp quản lý nhân viên.
 
